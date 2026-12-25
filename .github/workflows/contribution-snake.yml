@@ -1,0 +1,82 @@
+name: Refresh blue contribution snake
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '25 0 * * *'
+  push:
+    paths:
+      - '.github/workflows/contribution-snake.yml'
+permissions:
+  contents: write
+concurrency:
+  group: profile-contribution-snake
+  cancel-in-progress: false
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Generate animated SVG from GitHub contributions
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PROFILE: ${{ github.repository_owner }}
+        run: |
+          python3 - <<'PY'
+          import json, os, pathlib, urllib.request
+          query = '''query($login: String!) {
+            user(login: $login) {
+              contributionsCollection {
+                contributionCalendar {
+                  weeks { contributionDays { weekday contributionCount } }
+                }
+              }
+            }
+          }'''
+          body = json.dumps({'query': query, 'variables': {'login': os.environ['PROFILE']}}).encode()
+          request = urllib.request.Request('https://api.github.com/graphql', data=body, headers={
+              'Authorization': 'Bearer ' + os.environ['GH_TOKEN'],
+              'Content-Type': 'application/json', 'User-Agent': 'BlueProfileSnake'
+          })
+          with urllib.request.urlopen(request, timeout=30) as response:
+              result = json.load(response)
+          if result.get('errors'):
+              raise RuntimeError('Could not read contribution calendar')
+          weeks = result['data']['user']['contributionsCollection']['contributionCalendar']['weeks']
+          counts = {(x, day['weekday']): day['contributionCount'] for x, week in enumerate(weeks) for day in week['contributionDays']}
+          route = [(x,y) for x in range(len(weeks)) for y in (range(7) if x % 2 == 0 else range(6,-1,-1))]
+          width = len(weeks)*15 + 30
+          step = {cell:i for i,cell in enumerate(route)}
+          colors = ['#18263b','#164b85','#246ab0','#3996e8','#79c0ff']
+          svg = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} 163" role="img" aria-label="Animated snake traversing the GitHub contribution calendar">',
+                 f'<rect width="{width}" height="163" rx="12" fill="#0d1117"/>',
+                 '<text x="18" y="25" fill="#79c0ff" font-family="Arial,sans-serif" font-size="14" font-weight="bold">CONTRIBUTION SNAKE</text>']
+          for (x,y), count in counts.items():
+              level = 0 if not count else 1 if count == 1 else 2 if count <= 3 else 3 if count <= 6 else 4
+              color = colors[level]
+              svg.append(f'<rect x="{18+x*15}" y="{42+y*15}" width="11" height="11" rx="2" fill="{color}">')
+              if count:
+                  t = max(.001, min(.998, (step[(x,y)]+1)/(len(route)+1)))
+                  svg.append(f'<animate attributeName="fill" dur="26s" repeatCount="indefinite" calcMode="discrete" values="{color};#18263b;#18263b" keyTimes="0;{t:.5f};1"/>')
+              svg.append('</rect>')
+          for tail in range(7,-1,-1):
+              cells = [route[max(0, i-tail)] for i in range(len(route))]
+              xs = ';'.join(str(23.5+x*15) for x,y in cells)
+              ys = ';'.join(str(47.5+y*15) for x,y in cells)
+              r = 4.5 if tail else 5.5
+              color = '#58a6ff' if tail else '#e6edf3'
+              opacity = 1-tail*.085
+              svg.append(f'<circle cx="23.5" cy="47.5" r="{r}" fill="{color}" opacity="{opacity}"><animate attributeName="cx" values="{xs}" dur="26s" calcMode="discrete" repeatCount="indefinite"/><animate attributeName="cy" values="{ys}" dur="26s" calcMode="discrete" repeatCount="indefinite"/></circle>')
+          svg.append('</svg>')
+          path = pathlib.Path('assets/contribution-snake.svg')
+          path.parent.mkdir(exist_ok=True)
+          path.write_text(''.join(svg))
+          PY
+      - name: Publish SVG in this repository
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add assets/contribution-snake.svg
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'Refresh contribution snake'
+          git push
