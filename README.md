@@ -53,6 +53,10 @@ I'm building a strong foundation in Java and learning to recognize problem-solvi
   <img width="85%" src="https://streak-stats.demolab.com?user=Abinesh-240701009&theme=github-dark-blue&hide_border=true" alt="GitHub contribution streak" />
 </div>
 
+<div align="center">
+  <img width="100%" src="https://raw.githubusercontent.com/Abinesh-240701009/Abinesh-240701009/main/assets/contribution-snake.svg" alt="Midnight Blue animated contribution snake" />
+</div>
+
 [View my contribution activity on GitHub](https://github.com/Abinesh-240701009#js-contribution-activity)
 
 ---
