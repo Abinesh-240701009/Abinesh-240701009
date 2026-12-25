@@ -22,13 +22,14 @@ I'm Abinesh, a Computer Science and Engineering student at **Rajalakshmi Enginee
 
 **Development**
 
-<p><img src="https://skillicons.dev/icons?i=react,nodejs,express,mysql,git,github,vscode&theme=dark" alt="React, Node.js, Express, MySQL, Git, GitHub, VS Code" /></p>
+<p><img src="https://skillicons.dev/icons?i=react,nodejs,express,flask,mysql,git,github,vscode&theme=dark" alt="React, Node.js, Express, Flask, MySQL, Git, GitHub, VS Code" /></p>
 
 ## 🚀 Featured Projects
 
 | Project | What I'm building or have worked on | Technologies |
 | :--- | :--- | :--- |
 | [ExamForge](https://github.com/Abinesh-240701009/ExamForge) | Placement preparation platform with aptitude notes, quizzes and practice tools | React, Node.js, MySQL |
+| [AI Resume Analyzer](https://github.com/Abinesh-240701009/AI-Resume-Analyzer) | PDF/DOCX resume analysis, skill detection, ATS-style scoring and job suggestions | Python, Flask, SQLAlchemy |
 | SportSync | Cricket and football tournament management system | Zoho Creator, low-code automation |
 | SignBridge | Team hackathon project exploring real-time sign language recognition | Python, Streamlit, MediaPipe |
 
